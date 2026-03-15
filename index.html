@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BusTrack — Real-Time Public Transport for Small Cities</title>
+  <meta name="description"
+    content="Real-time GPS bus tracking for small cities and tier-2 towns. Live bus locations, ETAs, route info and crowding levels — even on low bandwidth." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🚌</text></svg>" />
+</head>
+
+<body>
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <nav class="navbar" id="mainNav">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🚌</div>
+      <span>Bus<span class="gradient-text">Track</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#app-section">Live Tracker</a></li>
+      <li><a href="#cities">Cities</a></li>
+      <li><a href="dashboard.html">🖥️ Authority Dashboard</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="btn btn-ghost" style="font-size:.82rem;padding:8px 16px">Dashboard</a>
+      <a href="#app-section" class="btn btn-primary" style="padding:9px 20px;font-size:.85rem">Track Now</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <!-- LEFT -->
+      <div class="animate-fade-up">
+        <div class="hero-tag">
+          <span class="hero-tag-dot"></span>
+          Live GPS Tracking · PSTL02 Solution
+        </div>
+        <h1 class="hero-title">
+          Real-Time Bus Tracking for<br>
+          <span class="gradient-text">Every Indian City</span>
+        </h1>
+        <p class="hero-desc">
+          Know exactly when your bus arrives. Track live locations, estimated arrival times, and seat availability —
+          designed for tier-2 towns with low-bandwidth support.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#app-section" class="btn btn-primary" style="padding:14px 28px;font-size:1rem">
+            <span>🗺️</span> Track Live Buses
+          </a>
+          <a href="dashboard.html" class="btn btn-ghost" style="padding:14px 24px;font-size:1rem">
+            Authority Dashboard →
+          </a>
+        </div>
+        <div class="hero-stats animate-fade-up-delay-2">
+          <div class="hero-stat-item">
+            <span class="hero-stat-num gradient-text">8+</span>
+            <span class="hero-stat-label">Live Buses</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num gradient-text">5</span>
+            <span class="hero-stat-label">Routes</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num gradient-text">3</span>
+            <span class="hero-stat-label">Cities</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num gradient-text">10s</span>
+            <span class="hero-stat-label">Refresh Rate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT — PHONE MOCKUP -->
+      <div class="hero-visual animate-fade-up-delay-3">
+        <!-- Float cards -->
+        <div class="hero-float-card float-card-1">
+          <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:4px">NEXT ARRIVAL</div>
+          <div style="font-size:1.1rem;font-weight:800;color:#22C55E">3 min</div>
+          <div style="font-size:.75rem;color:var(--text-secondary)">Bus 101 · Route R1</div>
+        </div>
+
+        <div class="hero-phone-mockup">
+          <div class="phone-header">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div
+                style="width:26px;height:26px;background:linear-gradient(135deg,#F7941D,#FFD200);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.9rem">
+                🚌</div>
+              <div>
+                <div style="font-size:.8rem;font-weight:700">BusTrack</div>
+                <div style="font-size:.65rem;color:var(--text-muted)">Meerut</div>
+              </div>
+            </div>
+            <div class="status-live" style="font-size:.7rem">
+              <span class="live-dot"></span> LIVE
+            </div>
+          </div>
+          <div class="phone-map-area">
+            <!-- Map illustration -->
+            <svg width="100%" height="100%" viewBox="0 0 280 220" style="position:absolute;inset:0">
+              <defs>
+                <linearGradient id="roadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#1A3A4A" />
+                  <stop offset="100%" style="stop-color:#0D1B2A" />
+                </linearGradient>
+              </defs>
+              <rect width="280" height="220" fill="url(#roadGrad)" />
+              <!-- Roads -->
+              <path d="M0,110 Q70,100 140,110 Q210,120 280,110" stroke="#1E3A50" stroke-width="18" fill="none" />
+              <path d="M140,0 Q135,60 140,110 Q145,160 140,220" stroke="#1E3A50" stroke-width="14" fill="none" />
+              <path d="M0,60 Q80,55 160,70 Q220,80 280,65" stroke="#162C3A" stroke-width="10" fill="none" />
+              <path d="M30,220 Q60,150 90,110 Q120,70 180,40 Q230,15 280,20" stroke="#162C3A" stroke-width="8"
+                fill="none" />
+              <!-- Road markings -->
+              <path d="M0,110 Q70,100 140,110 Q210,120 280,110" stroke="#F7941D" stroke-width="1.5" fill="none"
+                stroke-dasharray="10,8" opacity=".4" />
+              <!-- Stops -->
+              <circle cx="55" cy="108" r="5" fill="#fff" stroke="#F7941D" stroke-width="1.5" />>
+              <circle cx="140" cy="110" r="6" fill="#F7941D" stroke="#fff" stroke-width="1.5" />
+              <circle cx="220" cy="113" r="5" fill="#fff" stroke="#3B82F6" stroke-width="1.5" />
+              <circle cx="140" cy="55" r="4" fill="#fff" stroke="#22C55E" stroke-width="1.5" />
+              <!-- Bus icons -->
+              <rect x="95" y="100" width="20" height="14" rx="3" fill="#F7941D" />
+              <text x="98" y="111" font-size="9" fill="white">🚌</text>
+              <rect x="180" y="107" width="20" height="14" rx="3" fill="#3B82F6" />
+              <text x="183" y="118" font-size="9" fill="white">🚌</text>
+              <!-- Route labels -->
+              <rect x="2" y="97" width="24" height="12" rx="3" fill="rgba(247,148,29,.8)" />
+              <text x="6" y="107" font-size="7" fill="white" font-weight="bold">R1</text>
+            </svg>
+            <div
+              style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:4px 10px;border-radius:20px;font-size:.65rem;color:var(--success);display:flex;align-items:center;gap:4px">
+              <span class="live-dot" style="width:5px;height:5px"></span> Live tracking active
+            </div>
+          </div>
+          <div class="phone-bus-cards">
+            <div class="phone-bus-card">
+              <span
+                style="background:#F7941D;color:white;padding:3px 8px;border-radius:5px;font-size:.75rem;font-weight:700">101</span>
+              <div style="flex:1">
+                <div style="font-size:.78rem;font-weight:600">Route R1</div>
+                <div style="font-size:.68rem;color:var(--text-muted)">Seats available</div>
+              </div>
+              <span class="pbc-eta" style="font-size:.9rem;font-weight:700;color:#22C55E">3 min</span>
+            </div>
+            <div class="phone-bus-card" style="border-left-color:#3B82F6">
+              <span
+                style="background:#3B82F6;color:white;padding:3px 8px;border-radius:5px;font-size:.75rem;font-weight:700">103</span>
+              <div style="flex:1">
+                <div style="font-size:.78rem;font-weight:600">Route R2</div>
+                <div style="font-size:.68rem;color:var(--text-muted)">Standing space</div>
+              </div>
+              <span class="pbc-eta" style="font-size:.9rem;font-weight:700;color:#F59E0B">7 min</span>
+            </div>
+            <div class="phone-bus-card" style="border-left-color:#22C55E">
+              <span
+                style="background:#22C55E;color:white;padding:3px 8px;border-radius:5px;font-size:.75rem;font-weight:700">105</span>
+              <div style="flex:1">
+                <div style="font-size:.78rem;font-weight:600">Route R3</div>
+                <div style="font-size:.68rem;color:var(--text-muted)">Very crowded</div>
+              </div>
+              <span class="pbc-eta" style="font-size:.9rem;font-weight:700;color:#EF4444">11 min</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-float-card float-card-2">
+          <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:4px">CROWDING</div>
+          <div style="display:flex;gap:3px;margin-bottom:4px">
+            <div style="width:8px;height:8px;border-radius:2px;background:#22C55E"></div>
+            <div style="width:8px;height:8px;border-radius:2px;background:#22C55E"></div>
+            <div style="width:8px;height:8px;border-radius:2px;background:#22C55E"></div>
+            <div style="width:8px;height:8px;border-radius:2px;background:var(--surface-3)"></div>
+            <div style="width:8px;height:8px;border-radius:2px;background:var(--surface-3)"></div>
+            <div style="width:8px;height:8px;border-radius:2px;background:var(--surface-3)"></div>
+          </div>
+          <div style="font-size:.72rem;color:#22C55E;font-weight:600">Seats Available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FEATURES ═══════════ -->
+  <section class="section" id="features" style="background:var(--dark-3)">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Platform Features</div>
+        <h2 class="section-title">Everything a commuter needs</h2>
+        <p class="section-desc">Designed specifically for the challenges of small cities and tier-2 towns — including
+          low data connectivity.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card glass-card">
+          <div class="feature-icon">📡</div>
+          <h4>Live GPS Tracking</h4>
+          <p>Real-time bus positions updated every 10 seconds using GPS telemetry — visualized on an interactive map.
+          </p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon">⏱️</div>
+          <h4>Smart ETA Engine</h4>
+          <p>Distance-based arrival time predictions per stop. Accounts for current bus position and speed.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon">👥</div>
+          <h4>Crowding Indicator</h4>
+          <p>Color-coded seat availability — Green (seats available), Yellow (standing space only), Red (very crowded).
+          </p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon">📶</div>
+          <h4>Low-Bandwidth Mode</h4>
+          <p>Text-only fallback mode — disables map tiles and uses minimal data, perfect for 2G/3G connectivity.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon">🗺️</div>
+          <h4>Route Explorer</h4>
+          <p>Browse all bus routes, stop sequences, and timing — search by stop name, route, or bus number.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon">🏙️</div>
+          <h4>Multi-City Support</h4>
+          <p>Easily switch between cities. Designed to scale from Meerut and Mathura to any tier-2 or tier-3 town.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon">📊</div>
+          <h4>Authority Dashboard</h4>
+          <p>Transport operators get a real-time fleet overview, schedule adherence charts, and incident alerts.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon">🔔</div>
+          <h4>Stop Alerts</h4>
+          <p>Visual arrival timelines per bus — see which stops have been passed, the current stop, and upcoming ones.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ LIVE TRACKER APP ═══════════ -->
+  <section class="section" id="app-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Live Tracker</div>
+        <h2 class="section-title">Track buses in <span class="gradient-text">real time</span></h2>
+        <p class="section-desc">Select your city, choose a bus, and see live GPS positions with ETA at every stop.</p>
+      </div>
+
+      <div class="app-layout">
+        <!-- SIDEBAR -->
+        <div class="app-sidebar">
+          <div class="sidebar-header">
+            <!-- City selector -->
+            <div class="city-selector">
+              <button class="city-pill active" data-city="meerut" onclick="switchCity('meerut')">📍 Meerut</button>
+              <button class="city-pill" data-city="mathura" onclick="switchCity('mathura')">📍 Mathura</button>
+              <button class="city-pill" data-city="nagpur" onclick="switchCity('nagpur')">📍 Nagpur</button>
+            </div>
+            <!-- Search -->
+            <div class="input-group">
+              <svg class="input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <input type="text" id="sidebarSearch" class="input-field" placeholder="Search bus, route or stop…" />
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="sidebar-tabs">
+            <button class="sidebar-tab active" data-tab="buses" onclick="switchTab('buses')">🚌 Buses</button>
+            <button class="sidebar-tab" data-tab="routes" onclick="switchTab('routes')">🗺️ Routes</button>
+          </div>
+
+          <!-- Buses Tab -->
+          <div class="tab-content active" id="busesTab">
+            <div class="bus-list" id="busList">
+              <!-- injected by app.js -->
+            </div>
+          </div>
+
+          <!-- Routes Tab -->
+          <div class="tab-content" id="routesTab">
+            <div class="route-list" id="routeList">
+              <!-- injected by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- MAP -->
+        <div class="app-map">
+          <!-- Low Bandwidth Toggle -->
+          <div class="low-bw-toggle">
+            <button class="bw-btn" id="bwToggle" onclick="toggleLowBandwidth()">
+              <span class="bw-dot"></span>
+              <span>Full Mode</span>
+            </button>
+          </div>
+
+          <!-- Map Controls -->
+          <div class="map-controls">
+            <button class="map-control-btn" id="locateBtn" title="My location">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+              </svg>
+            </button>
+            <button class="map-control-btn" id="fitBtn" title="Fit all buses">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M3 3h6M3 3v6m18-6h-6m6 0v6M3 21h6m-6 0v-6m18 6h-6m6 0v-6" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Leaflet Map -->
+          <div id="mainMap"></div>
+
+          <!-- Low-Bandwidth Overlay -->
+          <div class="lowbw-overlay" id="lowBwOverlay">
+            <div class="lowbw-header">
+              <div
+                style="width:36px;height:36px;background:rgba(247,148,29,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem">
+                📶</div>
+              <div>
+                <div style="font-weight:700">Low-Bandwidth Mode</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Text-only view · Updates every 10s</div>
+              </div>
+              <button class="btn-icon" onclick="toggleLowBandwidth()" style="margin-left:auto">✕</button>
+            </div>
+            <div id="lowBwList"></div>
+          </div>
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <div class="status-live">
+              <span class="live-dot"></span>
+              LIVE
+            </div>
+            <span id="statusBarInfo" style="color:var(--text-muted)">Connecting…</span>
+            <span class="badge badge-success" style="font-size:.7rem">Updates every 10s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ STATS ═══════════ -->
+  <section class="section stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card glass-card">
+          <div class="stat-icon">🚌</div>
+          <div class="stat-value gradient-text">8+</div>
+          <div class="stat-label">Active Buses</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">📍</div>
+          <div class="stat-value gradient-text">27</div>
+          <div class="stat-label">Bus Stops</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">🗺️</div>
+          <div class="stat-value gradient-text">5</div>
+          <div class="stat-label">Routes Live</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value gradient-text">10s</div>
+          <div class="stat-label">Refresh Rate</div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon">📶</div>
+          <div class="stat-value gradient-text">2G</div>
+          <div class="stat-label">Min Bandwidth</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CITIES ═══════════ -->
+  <section class="section" id="cities" style="background:var(--dark-3)">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Coverage</div>
+        <h2 class="section-title">Cities we serve</h2>
+        <p class="section-desc">Currently live in 3 cities, with rapid expansion planned for tier-2 and tier-3 towns
+          across India.</p>
+      </div>
+      <div class="cities-grid">
+        <div class="city-card"
+          onclick="switchCity('meerut');document.getElementById('app-section').scrollIntoView({behavior:'smooth'})">
+          <div class="city-emoji">🏙️</div>
+          <div class="city-name">Meerut</div>
+          <div class="city-buses">5 Routes · 8 Buses</div>
+          <div class="city-status">
+            <div class="city-status-dot" style="background:#22C55E"></div>
+            <span style="font-size:.72rem;color:#22C55E">Live</span>
+          </div>
+        </div>
+        <div class="city-card"
+          onclick="switchCity('mathura');document.getElementById('app-section').scrollIntoView({behavior:'smooth'})">
+          <div class="city-emoji">🏛️</div>
+          <div class="city-name">Mathura</div>
+          <div class="city-buses">3 Routes · 5 Buses</div>
+          <div class="city-status">
+            <div class="city-status-dot" style="background:#22C55E"></div>
+            <span style="font-size:.72rem;color:#22C55E">Live</span>
+          </div>
+        </div>
+        <div class="city-card"
+          onclick="switchCity('nagpur');document.getElementById('app-section').scrollIntoView({behavior:'smooth'})">
+          <div class="city-emoji">🌆</div>
+          <div class="city-name">Nagpur</div>
+          <div class="city-buses">4 Routes · 6 Buses</div>
+          <div class="city-status">
+            <div class="city-status-dot" style="background:#22C55E"></div>
+            <span style="font-size:.72rem;color:#22C55E">Live</span>
+          </div>
+        </div>
+        <div class="city-card" style="opacity:.5;cursor:default">
+          <div class="city-emoji">🌇</div>
+          <div class="city-name">Agra</div>
+          <div class="city-buses">Coming soon</div>
+          <div class="city-status">
+            <div class="city-status-dot" style="background:#F59E0B"></div>
+            <span style="font-size:.72rem;color:#F59E0B">Planned</span>
+          </div>
+        </div>
+        <div class="city-card" style="opacity:.5;cursor:default">
+          <div class="city-emoji">🏘️</div>
+          <div class="city-name">Aligarh</div>
+          <div class="city-buses">Coming soon</div>
+          <div class="city-status">
+            <div class="city-status-dot" style="background:#F59E0B"></div>
+            <span style="font-size:.72rem;color:#F59E0B">Planned</span>
+          </div>
+        </div>
+        <div class="city-card" style="opacity:.5;cursor:default">
+          <div class="city-emoji">🏗️</div>
+          <div class="city-name">Moradabad</div>
+          <div class="city-buses">Coming soon</div>
+          <div class="city-status">
+            <div class="city-status-dot" style="background:#F59E0B"></div>
+            <span style="font-size:.72rem;color:#F59E0B">Planned</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ HOW IT WORKS ═══════════ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">How It Works</div>
+        <h2 class="section-title">Simple for commuters, powerful for operators</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px">
+        <div style="text-align:center;padding:32px 20px">
+          <div
+            style="width:64px;height:64px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 16px;box-shadow:0 0 30px rgba(247,148,29,.3)">
+            📍</div>
+          <h4 style="margin-bottom:8px;font-size:1rem">GPS on Bus</h4>
+          <p style="font-size:.875rem">Each bus has a GPS unit sending location data every 10 seconds over a
+            low-bandwidth connection.</p>
+        </div>
+        <div style="text-align:center;padding:32px 20px">
+          <div
+            style="width:64px;height:64px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 16px;box-shadow:0 0 30px rgba(59,130,246,.3)">
+            ☁️</div>
+          <h4 style="margin-bottom:8px;font-size:1rem">Central Server</h4>
+          <p style="font-size:.875rem">The server aggregates GPS data, calculates ETAs, detects delays, and serves
+            updates to commuters.</p>
+        </div>
+        <div style="text-align:center;padding:32px 20px">
+          <div
+            style="width:64px;height:64px;background:linear-gradient(135deg,#22C55E,#15803D);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 16px;box-shadow:0 0 30px rgba(34,197,94,.3)">
+            📱</div>
+          <h4 style="margin-bottom:8px;font-size:1rem">Commuter App</h4>
+          <p style="font-size:.875rem">Passengers see live bus locations, ETA per stop, and crowding levels — even on 2G
+            with low-BW mode.</p>
+        </div>
+        <div style="text-align:center;padding:32px 20px">
+          <div
+            style="width:64px;height:64px;background:linear-gradient(135deg,#A855F7,#7C3AED);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 16px;box-shadow:0 0 30px rgba(168,85,247,.3)">
+            📊</div>
+          <h4 style="margin-bottom:8px;font-size:1rem">Operator Dashboard</h4>
+          <p style="font-size:.875rem">Transport authorities monitor fleet health, schedule adherence, and manage routes
+            in real time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="font-size:1.2rem">
+          <div class="nav-logo-icon">🚌</div>
+          <span>Bus<span class="gradient-text">Track</span></span>
+        </div>
+        <p>Real-time GPS bus tracking for small cities and tier-2 towns. Built for India's growing urban commuters.</p>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <div class="badge badge-success">Compliant</div>
+          <div class="badge badge-primary">Low-BW Optimized</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#app-section">Live Tracker</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#cities">Cities</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>For Cities</h5>
+        <ul>
+          <li><a href="#">Fleet Monitoring</a></li>
+          <li><a href="#">Route Analytics</a></li>
+          <li><a href="#">Schedule Manager</a></li>
+          <li><a href="#">Alerts System</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>About</h5>
+        <ul>
+          <li><a href="#">Initiative</a></li>
+          <li><a href="#">Technology</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 BusTrack · Real-Time Public Transport Tracking Solution</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="live-dot"></span>
+        <span>System Operational</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════ BOTTOM SHEET ═══════════ -->
+  <div class="bottom-sheet-overlay" id="sheetOverlay"></div>
+  <div class="bottom-sheet" id="bottomSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-bus-info">
+        <div class="sheet-bus-num" id="sheetBusNum">101</div>
+        <div>
+          <div style="font-weight:700;font-size:.95rem" id="sheetBusRoute">Route Name</div>
+          <div id="sheetCrowdingBadge" style="margin-top:4px"></div>
+        </div>
+      </div>
+      <button class="btn-icon" id="closeSheet">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div style="margin-bottom:16px;padding:12px;background:var(--surface);border-radius:var(--radius-md)">
+        <div
+          style="font-size:.75rem;color:var(--text-muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">
+          Stop Timeline</div>
+      </div>
+      <div class="stops-timeline">
+        <div id="sheetStopsList"><!-- injected by app.js --></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
